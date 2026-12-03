@@ -34,14 +34,14 @@
 [bastion]
 {% for _bn in bastion_nodes | default([]) %}
 {%   set _bv = lookup('file', inventory_dir + '/host_vars/' + _bn + '.yaml') | from_yaml %}
-{%   if ( env.network_mode | upper == 'NAT' ) and ( env.jumphost.name is not none ) and ( env.jumphost.ip is not none ) %}
+{%   if ( env.network_mode | upper == 'NAT' ) and ( env.jumphost.name | default('', true) | string | trim | length > 0 ) and ( env.jumphost.ip | default('', true) | string | trim | length > 0 ) %}
 {{ _bv.bastion.networking.hostname }} ansible_host={{ _bv.bastion.networking.ip }} ansible_user={{ _bv.bastion.access.user }} ansible_become_password='{{ _bv.bastion.access.pass }}' ansible_ssh_common_args='-o StrictHostKeyChecking=no -o ProxyCommand="ssh -i {{ ssh_private_key_path }} -o StrictHostKeyChecking=no -W %h:%p {{ env.jumphost.user }}@{{ env.jumphost.ip }}"'
 {%   else %}
 {{ _bv.bastion.networking.hostname }} ansible_host={{ _bv.bastion.networking.ip }} ansible_user={{ _bv.bastion.access.user }} ansible_become_password='{{ _bv.bastion.access.pass }}'
 {%   endif %}
 {% endfor %}
 
-{% if ( env.network_mode | upper == 'NAT' ) and ( env.jumphost.name is not none ) and ( env.jumphost.ip is not none ) and ( env.jumphost.user is not none ) and ( env.jumphost.pass is not none ) -%}
+{% if ( env.network_mode | upper == 'NAT' ) and ( env.jumphost.name | default('', true) | string | trim | length > 0 ) and ( env.jumphost.ip | default('', true) | string | trim | length > 0 ) and ( env.jumphost.user | default('', true) | string | trim | length > 0 ) and ( env.jumphost.pass | default('', true) | string | trim | length > 0 ) -%}
 {{ '[jumphost]' }}
 {{ env.jumphost.name }} ansible_host={{ env.jumphost.ip }} ansible_user={{ env.jumphost.user }} ansible_become_password='{{ '{{' }} env.jumphost.pass {{ '}}' }}'
 {% endif -%}

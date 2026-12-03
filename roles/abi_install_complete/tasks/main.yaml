@@ -53,8 +53,6 @@
   ansible.builtin.copy:
     src: "{{ ocpinst_dir }}/auth/kubeconfig"
     dest: ~/.kube/config
-    owner: "{{ ansible_user_id }}"
-    group: "{{ ansible_user_gid }}"
     mode: '0600'
     remote_src: true
 

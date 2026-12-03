@@ -24,6 +24,18 @@
   become: false
   vars_files:
     - "{{ inventory_dir }}/group_vars/all.yaml"
+    - "{{ inventory_dir }}/group_vars/secrets.yaml"
+  pre_tasks:
+    - name: Load bastion host_vars into _bastion_hv
+      ansible.builtin.include_vars:
+        file: "{{ inventory_dir }}/host_vars/{{ bastion_nodes[0] }}.yaml"
+        name: _bastion_hv
+      when: bastion_nodes is defined and bastion_nodes | length > 0
+
+    - name: Set env.bastion from bastion host_vars
+      ansible.builtin.set_fact:
+        env: "{{ env | combine({'bastion': _bastion_hv.bastion}, recursive=True) }}"
+      when: bastion_nodes is defined and bastion_nodes | length > 0
   roles:
     - delete_nodes
     - destroy_bastion

@@ -1,4 +1,9 @@
 # Run the Agent Based Installer (ABI) Playbooks
+
+For a KVM cluster whose nodes are guests on a RHEL LPAR, use the ordered runbook
+[Create an ABI OpenShift cluster on KVM (LPAR)](create-abi-kvm-cluster-on-lpar.md).
+This page is the reference for each playbook in that flow.
+
 ## Prerequisites
 * KVM
     * Host with root user access or user with sudo privileges.

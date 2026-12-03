@@ -8,6 +8,11 @@
     - "{{ inventory_dir }}/group_vars/secrets.yaml"
     - "{{ inventory_dir }}/group_vars/zvm.yaml"
     - "{{ inventory_dir }}/group_vars/disconnected.yaml"
+  pre_tasks:
+    # agent-config.yaml.j2 reads env.bastion.networking.*. The bastion host_vars
+    # file defines bastion.*, which this shim copies into env.bastion.
+    - name: Merge bastion host_vars into env.bastion for backward compatibility
+      ansible.builtin.include_tasks: ../roles/bastion_dispatch/tasks/set_bastion_env_compat.yaml
   roles:
     - common  # Common Variable the will be used by all the inwalked roles.
     - role: offline_artifacts
@@ -45,6 +50,19 @@
   vars_files:
     - "{{ inventory_dir }}/group_vars/all.yaml"
     - "{{ inventory_dir }}/group_vars/secrets.yaml"
+  pre_tasks:
+    # This play runs on the KVM host, so the bastion host_vars are not loaded
+    # automatically. boot_abi_agents fetches the agent image from the bastion.
+    - name: Load bastion host_vars into _bastion_hv
+      ansible.builtin.include_vars:
+        file: "{{ inventory_dir }}/host_vars/{{ bastion_nodes[0] }}.yaml"
+        name: _bastion_hv
+      when: bastion_nodes is defined and bastion_nodes | length > 0
+
+    - name: Set env.bastion from bastion host_vars
+      ansible.builtin.set_fact:
+        env: "{{ env | combine({'bastion': _bastion_hv.bastion}, recursive=True) }}"
+      when: bastion_nodes is defined and bastion_nodes | length > 0
   tasks:
     - name: Support for KVM ABI
       when: installation_type | lower == 'kvm'

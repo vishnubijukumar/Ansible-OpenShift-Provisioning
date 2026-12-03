@@ -13,6 +13,8 @@ nav:
       - 2 Set Variables (group_vars): 'set-variables-group-vars.md'
       - 3 Set Variables (host_vars): 'set-variables-host-vars.md'
       - 4 Run the Playbooks: 'run-the-playbooks.md'
+      - Step-by-Step Guide (KVM Cluster): 'create-ocp-cluster-on-kvm.md'
+      - Step-by-Step Guide (ABI on KVM): 'create-abi-kvm-cluster-on-lpar.md'
       - Run the Playbooks (Agent-Based Installer): 'run-the-playbooks-for-abi.md'
       - Run the Playbooks (Disconnected): 'run-the-playbooks-for-disconnected.md'
       - Run the Playbooks (HostedControlPlane): 'run-the-playbooks-for-hcp.md'

@@ -14,9 +14,7 @@
   ansible.builtin.template:
     src: agent-config.yaml.j2
     dest: "{{ item }}"
-    owner: root
-    group: root
-    mode: "0755"
+    mode: "0644"
     backup: true
   loop:
     - "{{ ocpinst_dir }}/agent-config.yaml"
@@ -43,9 +41,7 @@
   ansible.builtin.template:
     src: install-config.yaml.j2
     dest: "{{ item }}"
-    owner: root
-    group: root
-    mode: "0755"
+    mode: "0644"
     backup: true
   loop:
     - "{{ ocpinst_dir }}/install-config.yaml"

@@ -24,11 +24,13 @@
   when: install_config_vars.fips
 
 # Section: Extract OpenShift Installer (fips=false)
+# The ABI play runs as the bastion user. /usr/local/bin is root-owned.
 - name: Extract OpenShift Installer (fips=false)
   ansible.builtin.unarchive:
     src: /tmp/openshift-install.tar.gz
     dest: /usr/local/bin
     remote_src: true
+  become: true
   when: not install_config_vars.fips
 
 # Section: Extract OpenShift Installer (fips=true)
@@ -37,6 +39,7 @@
     src: /tmp/openshift-install-fips.tar.gz
     dest: /usr/local/bin
     remote_src: true
+  become: true
   when: install_config_vars.fips
 
 # Section: Download OpenShift Client
@@ -54,6 +57,7 @@
     src: /tmp/openshift-client.tar.gz
     dest: /usr/local/bin
     remote_src: true
+  become: true
 
 # Section: Sync binaries to /usr/sbin to prevent PATH shadowing from older UPI/bastion installs
 - name: Sync openshift-install, oc, and kubectl binaries to /usr/sbin
@@ -63,6 +67,7 @@
     mode: '0755'
     remote_src: true
     force: true
+  become: true
   loop:
     - openshift-install
     - oc
@@ -75,6 +80,7 @@
     mode: '0755'
     remote_src: true
     force: true
+  become: true
   when: install_config_vars.fips
 
 # Section: Verify and display installed openshift-install version
@@ -93,3 +99,4 @@
     name: nmstate
     state: latest
     skip_broken: true
+  become: true

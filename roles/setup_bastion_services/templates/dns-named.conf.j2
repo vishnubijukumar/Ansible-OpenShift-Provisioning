@@ -18,7 +18,12 @@ options {
 	secroots-file	"/var/named/data/named.secroots";
 	recursing-file	"/var/named/data/named.recursing";
 	allow-query     { any; };
-	forwarders { {{ env.bastion.networking.nameserver2}}; {{ env.cluster.networking.forwarder }}; };
+	forwarders {
+{% if env.bastion.networking.nameserver2 is defined and env.bastion.networking.nameserver2 %}
+		{{ env.bastion.networking.nameserver2 }};
+{% endif %}
+		{{ env.cluster.networking.forwarder }};
+	};
 
 	/*
 	 - If you are building an AUTHORITATIVE DNS server, do NOT enable recursion.
@@ -60,7 +65,7 @@ include "/etc/named.rfc1912.zones";
 include "/etc/named.root.key";
 
 //forward zone
-zone "{{ env.cluster.networking.metadata_name }}.{{ env.cluster.networking.base_domain }}" IN {
+zone "{{ env.cluster.networking.base_domain }}" IN {
      type master;
      file "/var/named/{{ env.cluster.networking.metadata_name }}.db";
      allow-update { any; };

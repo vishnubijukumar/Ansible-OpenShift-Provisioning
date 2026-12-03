@@ -25,7 +25,7 @@ hosts:
 {% if installation_type | lower == 'lpar' %}
 {%-   set _ctrl_iface = control_node_vars.networking.device1 -%}
 {% else %}
-{%-   set _ctrl_iface = 'eth0' -%}
+{%-   set _ctrl_iface = env.cluster.networking.interface | default('eth0', true) -%}
 {% endif %}
     interfaces:
       - name: "{{ _ctrl_iface }}"
@@ -73,7 +73,7 @@ hosts:
 {% if installation_type | lower == 'lpar' %}
 {%-   set _comp_iface = compute_node_vars.networking.device1 -%}
 {% else %}
-{%-   set _comp_iface = 'eth0' -%}
+{%-   set _comp_iface = env.cluster.networking.interface | default('eth0', true) -%}
 {% endif %}
     interfaces:
       - name: "{{ _comp_iface }}"

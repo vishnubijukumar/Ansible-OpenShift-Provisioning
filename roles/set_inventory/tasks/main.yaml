@@ -16,13 +16,21 @@
     echo "${ansible_config%/*}/"
   register: find_project
 
-- name: Fail if network_mode is NAT and jumphost vars are undefined.
+- name: Fail if network_mode is NAT and jumphost is only partly set
   tags: set_inventory
+  vars:
+    _jh_name: "{{ env.jumphost.name | default('', true) | string | trim }}"
+    _jh_ip: "{{ env.jumphost.ip | default('', true) | string | trim }}"
+    _jh_user: "{{ env.jumphost.user | default('', true) | string | trim }}"
+    _jh_pass: "{{ env.jumphost.pass | default('', true) | string | trim }}"
+    _jh_key: "{{ env.jumphost.path_to_keypair | default('', true) | string | trim }}"
   ansible.builtin.fail:
-    msg: "Error jumphost vars undefined: when env.network_mode is NAT, you must set all env.jumphost variables."
+    msg: "Error jumphost vars incomplete: when env.network_mode is NAT and a jumphost is used, set name, ip, user, pass, and path_to_keypair. Leave all of them empty when Ansible runs on the KVM host."
   when:
-    - (env.network_mode | upper == 'NAT')
-    - (env.jumphost.name is none or env.jumphost.ip is none or env.jumphost.user is none or env.jumphost.pass is none or env.jumphost.path_to_keypair is none)
+    - env.network_mode | default('') | upper == 'NAT'
+    - env.jumphost is defined
+    - (_jh_name | length > 0) or (_jh_ip | length > 0) or (_jh_user | length > 0) or (_jh_pass | length > 0) or (_jh_key | length > 0)
+    - not ((_jh_name | length > 0) and (_jh_ip | length > 0) and (_jh_user | length > 0) and (_jh_pass | length > 0) and (_jh_key | length > 0))
 
 - name: Initialize day-2 inventory host list
   tags: set_inventory

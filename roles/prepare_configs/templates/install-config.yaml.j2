@@ -22,7 +22,7 @@ compute:
   replicas: {{ compute_replicas }}
 metadata:
   name: {{ env.cluster.networking.metadata_name }}
-fips: {{ install_config_vars.fips }}
+fips: {{ install_config_vars.fips | bool | ternary('true', 'false') }}
 networking:
   clusterNetwork:
   - cidr: {{ install_config_vars.cluster_network.cidr }}
@@ -39,9 +39,9 @@ platform:
 {% else %}
   none: {}
 {% endif %}
-sshKey: >
-  {{ ssh_key.stdout }}
-pullSecret: '{{ env.redhat.pull_secret if not disconnected.enabled else disconnected.registry.pull_secret }}'
+{% set _pull = env.redhat.pull_secret if not disconnected.enabled else disconnected.registry.pull_secret %}
+sshKey: {{ ssh_key.stdout | trim | to_json }}
+pullSecret: {{ ((_pull | to_json) if (_pull is mapping) else (_pull | string)) | to_json }}
 {% if disconnected.enabled %}
 {{ 'imageContentSources: ' }}
 {{ '- mirrors:'}}

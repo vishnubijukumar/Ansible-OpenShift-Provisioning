@@ -38,8 +38,9 @@ networking:
   - {{ install_config_vars.service_network }}
 platform:
   none: {}
-fips: {{ install_config_vars.fips }}
-pullSecret: '{{ env.redhat.pull_secret if not disconnected.enabled else disconnected.registry.pull_secret }}'
+fips: {{ install_config_vars.fips | bool | ternary('true', 'false') }}
+{% set _pull = env.redhat.pull_secret if not disconnected.enabled else disconnected.registry.pull_secret %}
+pullSecret: {{ ((_pull | to_json) if (_pull is mapping) else (_pull | string)) | to_json }}
 {% if disconnected.enabled %}
 {{ 'imageContentSources: ' }}
 {{ '- mirrors:'}}

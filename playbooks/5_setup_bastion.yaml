@@ -94,7 +94,7 @@
     - "{{ inventory_dir }}/group_vars/secrets.yaml"
   vars:
     is_nat: "{{ env.network_mode | upper == 'NAT' }}"
-    jumphost_proxy: "{{ is_nat | bool | ternary(env.jumphost.user ~ '@' ~ env.jumphost.ip, '') }}"
+    jumphost_proxy: "{{ ((is_nat | bool) and (env.jumphost.ip | default('', true) | string | trim | length > 0)) | ternary(env.jumphost.user ~ '@' ~ env.jumphost.ip, '') }}"
     # bastion.* comes from the bastion host_vars loaded via bastion_nodes
     ssh_target:
       - "{{ _bastion_hv.bastion['networking']['ip'] }}"

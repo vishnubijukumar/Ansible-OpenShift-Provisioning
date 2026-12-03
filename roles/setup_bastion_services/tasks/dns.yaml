@@ -163,10 +163,16 @@
     - name: Refresh name server record in DNS forwarding file
       ansible.builtin.lineinfile:
         path: /var/named/{{ env.cluster.networking.metadata_name }}.db
-        regexp: '^{{ _zone | regex_escape }}\.\s+IN\s+NS\s'
+        regexp: '^{{ env.cluster.networking.base_domain | regex_escape }}\.\s+IN\s+NS\s'
         insertafter: ";Name Server / Bastion Information"
-        line: "{{ _zone }}. IN NS {{ env.bastion.networking.hostname }}.{{ env.bastion.networking.base_domain }}."
+        line: "{{ env.cluster.networking.base_domain }}. IN NS {{ env.bastion.networking.hostname }}.{{ env.bastion.networking.base_domain }}."
         state: present
+
+    - name: Remove child-zone NS that would hide the cluster records
+      ansible.builtin.lineinfile:
+        path: /var/named/{{ env.cluster.networking.metadata_name }}.db
+        regexp: '^{{ _zone | regex_escape }}\.\s+IN\s+NS\s'
+        state: absent
 
     - name: Refresh bastion A record in DNS forwarding file
       ansible.builtin.lineinfile:

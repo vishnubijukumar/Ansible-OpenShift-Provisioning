@@ -28,6 +28,7 @@
   ansible.builtin.file:
     path: "/var/www/html/{{ item }}"
     state: absent
+  become: true
   loop:
     - "agent.{{ ansible_architecture }}-rootfs.img"
     - "agent.{{ ansible_architecture }}-vmlinuz"
@@ -39,28 +40,63 @@
   ansible.builtin.copy:
     src: "{{ ocpinst_dir }}/boot-artifacts/"
     dest: /var/www/html/
-    mode: '645'
     remote_src: true
     force: true
+  become: true
   when: abi.boot_method | lower == "pxe"
+
+- name: Find published agent boot files
+  ansible.builtin.find:
+    paths: /var/www/html
+    patterns: "agent.{{ ansible_architecture }}-*"
+    file_type: file
+    recurse: false
+  register: agent_boot_files
+  become: true
+  when: abi.boot_method | lower == "pxe"
+
+- name: Make published agent boot files readable
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "0644"
+  loop: "{{ agent_boot_files.files | default([]) }}"
+  become: true
+  when: abi.boot_method | lower == "pxe"
+
+- name: Keep the web root traversable
+  ansible.builtin.file:
+    path: /var/www/html
+    state: directory
+    mode: "0755"
+  become: true
+  when: abi.boot_method | lower in ["pxe", "iso"]
 
 - name: Check if vmlinuz exists in /var/www/html
   ansible.builtin.stat:
     path: "/var/www/html/agent.{{ ansible_architecture }}-vmlinuz"
   register: vmlinuz_www
+  become: true
 
 - name: Create kernel.img as copy of vmlinuz for backward compatibility
   ansible.builtin.copy:
     src: "/var/www/html/agent.{{ ansible_architecture }}-vmlinuz"
     dest: /var/www/html/agent.{{ ansible_architecture }}-kernel.img
-    mode: '644'
+    mode: '0644'
     remote_src: true
+  become: true
   when: abi.boot_method | lower == "pxe" and vmlinuz_www.stat.exists
 
 - name: Copy ISO image to the server
   ansible.builtin.copy:
     src: "{{ ocpinst_dir }}/"
     dest: /var/www/html/
-    mode: '645'
     remote_src: true
+  become: true
   when: abi.boot_method | lower == "iso"
+
+- name: Restore SELinux labels on published agent files
+  ansible.builtin.command: restorecon -Rv /var/www/html
+  become: true
+  register: agent_restorecon
+  changed_when: agent_restorecon.stdout | length > 0
+  when: abi.boot_method | lower in ["pxe", "iso"]
